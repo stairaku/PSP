@@ -838,6 +838,8 @@ namespace Pims.Api.Test.Services
             var documentRepository = this._helper.GetService<Mock<IDocumentRepository>>();
             var documentQueueRepository = this._helper.GetService<Mock<IDocumentQueueRepository>>();
             var managementActivityDocumentRepository = this._helper.GetService<Mock<IDocumentRelationshipRepository<PimsMgmtActivityDocument>>>();
+            var activityRepository = this._helper.GetService<Mock<IManagementActivityRepository>>();
+
 
             documentQueueRepository.Setup(x => x.BeginTransaction()).Returns(new Mock<IDbContextTransaction>().Object);
             documentRepository.Setup(x => x.Add(It.IsAny<PimsDocument>())).Returns(new PimsDocument()
@@ -854,6 +856,14 @@ namespace Pims.Api.Test.Services
                 ManagementActivityId = 1,
                 DocumentId = 100,
             });
+
+
+            activityRepository.Setup(x => x.GetActivity(It.IsAny<long>()))
+                .Returns(new PimsManagementActivity()
+                {
+                    ManagementActivityId = 1,
+                    ManagementFileId = null,
+                });
 
             // Act
             DocumentUploadRequest uploadRequest = new()
@@ -880,6 +890,14 @@ namespace Pims.Api.Test.Services
             var documentService = this._helper.GetService<Mock<IDocumentService>>();
             var managementActivityDocumentRepository = this._helper.GetService<Mock<IDocumentRelationshipRepository<PimsMgmtActivityDocument>>>();
             documentService.Setup(x => x.UploadDocumentAsync(It.IsAny<DocumentUploadRequest>(), false));
+
+            var activityRepository = this._helper.GetService<Mock<IManagementActivityRepository>>();
+
+            activityRepository.Setup(x => x.GetActivity(It.IsAny<long>())).Returns(new PimsManagementActivity()
+            {
+                ManagementActivityId = 1,
+                ManagementFileId = null,
+            });
 
             // Act
             DocumentUploadRequest uploadRequest = new()
@@ -1292,13 +1310,14 @@ namespace Pims.Api.Test.Services
         }
 
         [Fact]
-        public async void DeleteDocumentPropertyActivity_Success_Status_NotFound()
+        public async Task DeleteDocumentPropertyActivity_Success_Status_NotFound()
         {
             // Arrange
             var service = this.CreateDocumentFileServiceWithPermissions(Permissions.DocumentDelete, Permissions.ManagementEdit);
             var documentService = this._helper.GetService<Mock<IDocumentService>>();
             var documentRepository = this._helper.GetService<Mock<IDocumentRepository>>();
             var documentQueueRepository = this._helper.GetService<Mock<IDocumentQueueRepository>>();
+            var activityRepository = this._helper.GetService<Mock<IManagementActivityRepository>>();
             var propertyActivityDocumentRepository = this._helper.GetService<Mock<IDocumentRelationshipRepository<PimsMgmtActivityDocument>>>();
 
             documentRepository.Setup(x => x.Find(It.IsAny<long>())).Returns(new PimsDocument() { DocumentId = 2, MayanId = 200 });
@@ -1315,6 +1334,10 @@ namespace Pims.Api.Test.Services
                 DocumentQueueStatusTypeCode = DocumentQueueStatusTypes.SUCCESS.ToString(),
             });
             documentQueueRepository.Setup(x => x.Delete(It.IsAny<PimsDocumentQueue>())).Returns(true);
+
+            activityRepository.Setup(x => x.GetActivity(It.IsAny<long>())).Returns(new PimsManagementActivity());
+
+
             propertyActivityDocumentRepository.Setup(x => x.DeleteDocument(It.IsAny<PimsMgmtActivityDocument>())).Returns(true);
             documentRepository.Setup(x => x.DeleteDocument(It.IsAny<PimsDocument>())).Returns(true);
 
@@ -1346,6 +1369,7 @@ namespace Pims.Api.Test.Services
             var documentRepository = this._helper.GetService<Mock<IDocumentRepository>>();
             var documentQueueRepository = this._helper.GetService<Mock<IDocumentQueueRepository>>();
             var mgmtActivityDocumentRepository = this._helper.GetService<Mock<IDocumentRelationshipRepository<PimsMgmtActivityDocument>>>();
+            var activityRepository = this._helper.GetService<Mock<IManagementActivityRepository>>();
 
             documentRepository.Setup(x => x.Find(It.IsAny<long>())).Returns(new PimsDocument() { DocumentId = 2, MayanId = 200 });
             documentRepository.Setup(x => x.BeginTransaction()).Returns(new Mock<IDbContextTransaction>().Object);
@@ -1360,6 +1384,13 @@ namespace Pims.Api.Test.Services
                 DocumentId = 2,
                 DocumentQueueStatusTypeCode = DocumentQueueStatusTypes.SUCCESS.ToString(),
             });
+
+             activityRepository.Setup(x => x.GetActivity(It.IsAny<long>())).Returns(new PimsManagementActivity()
+            {
+                ManagementActivityId = 1,
+                ManagementFileId = null,
+            });
+
             documentQueueRepository.Setup(x => x.Delete(It.IsAny<PimsDocumentQueue>())).Returns(true);
             mgmtActivityDocumentRepository.Setup(x => x.DeleteDocument(It.IsAny<PimsMgmtActivityDocument>())).Returns(true);
             documentRepository.Setup(x => x.DeleteDocument(It.IsAny<PimsDocument>())).Returns(true);
@@ -1368,6 +1399,7 @@ namespace Pims.Api.Test.Services
             {
                 Internal_Id = 1,
                 DocumentId = 2,
+                ManagementActivityId = 1,
                 Document = new PimsDocument()
                 {
                     DocumentId = 2,
