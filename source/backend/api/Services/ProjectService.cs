@@ -333,5 +333,20 @@ namespace Pims.Api.Services
 
             return $"Project status changed from {oldStatusDescription} to {newStatusDescription}";
         }
+
+        bool IProjectService.CanEdit(long projectId)
+        {
+            if(!_user.HasPermission(Permissions.ManagementEdit))
+           {
+               return false;
+           }
+
+            var project = _projectRepository.TryGet(projectId);
+            return project.CanEditProject(
+                _user,
+                _userRepository,
+                _projectRepository,
+                _lookupRepository);
+        }
     }
 }

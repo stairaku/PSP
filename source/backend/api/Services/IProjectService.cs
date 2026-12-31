@@ -25,5 +25,7 @@ namespace Pims.Api.Services
         PimsProject Update(PimsProject project, IEnumerable<UserOverrideCode> userOverrides);
 
         IEnumerable<PimsProjectPerson> GetTeamMembers();
+
+        bool CanEdit(long projectId);
     }
 }

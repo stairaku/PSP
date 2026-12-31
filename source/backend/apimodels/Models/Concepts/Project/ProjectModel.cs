@@ -66,6 +66,8 @@ namespace Pims.Api.Models.Concepts.Project
         /// get/set - Project persons.
         /// </summary>
         public List<ProjectPersonModel> ProjectPersons { get; set; }
+
+        public bool canEdit { get; set; }
         #endregion
     }
 }
